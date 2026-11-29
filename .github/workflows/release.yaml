@@ -211,20 +211,16 @@ jobs:
           user: __token__
           password: ${{ secrets.PYPI_PASSWORD }}
 
-  publish_pages:
-    name: Publish documentation to GitHub Pages
+  upload_pages:
+    name: Upload documentation for GitHub Pages
     runs-on: ubuntu-26.04
     needs: prepare_release
-    # Skipping the job also skips the github-pages environment and its
-    # deployment branch/tag protection rules.
     if: ${{ inputs.build_docs }}
     permissions:
       contents: read
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      enabled: ${{ steps.docs.outputs.enabled }}
     steps:
       - name: Download documentation artifact
         # Uploaded by the docs job of the test workflow called above; artifacts
@@ -255,7 +251,43 @@ jobs:
         with:
           path: build/docs
 
+  # Deploying in its own job, not right after the upload: deploy-pages looks the
+  # artifact up through the API, which may not list a just-uploaded artifact yet
+  # ("No artifacts named github-pages were found"). And if the deployment fails,
+  # "Re-run failed jobs" re-runs only this job, reusing the uploaded artifact;
+  # re-running the upload would fail, as an artifact of that name already exists.
+  publish_pages:
+    name: Publish documentation to GitHub Pages
+    runs-on: ubuntu-26.04
+    needs: upload_pages
+    # Skipping the job also skips the github-pages environment and its
+    # deployment branch/tag protection rules.
+    if: ${{ needs.upload_pages.outputs.enabled == 'true' }}
+    permissions:
+      actions: read # to list the run's artifacts
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait until the Pages artifact is listed
+        shell: "bash"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACTS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages
+        run: |
+          for attempt in $(seq 1 24); do
+            count=$(gh api "$ARTIFACTS" --jq '.total_count')
+            if [ "$count" -gt 0 ]; then
+              exit 0
+            fi
+            echo "github-pages artifact not listed yet (attempt $attempt), waiting"
+            sleep 5
+          done
+          echo "::error::The github-pages artifact was not listed within 2 minutes."
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deployment
-        if: steps.docs.outputs.enabled == 'true'
         uses: actions/deploy-pages@v5
