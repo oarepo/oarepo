@@ -1,6 +1,6 @@
 [project]
 name = "oarepo"
-version = "15.0.0b10.dev0+1.rdm.15.0.0b10.dev0"
+version = "15.0.0b10.dev0+2.rdm.15.0.0b10.dev0"
 description = "CESNET, UCT Prague and NTK wrapper around Invenio v3."
 keywords = [
     "oarepo",
