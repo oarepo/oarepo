@@ -26,6 +26,11 @@ on:
       PYPI_PASSWORD:
         required: true
 
+
+env:
+  UV_EXTRA_INDEX_URL: ${{ vars.UV_EXTRA_INDEX_URL }}
+  PIP_EXTRA_INDEX_URL: ${{ vars.UV_EXTRA_INDEX_URL }}
+
 jobs:
   # call the test.yaml workflow
   test:
