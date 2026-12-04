@@ -25,6 +25,10 @@ on:
         type: boolean
         default: true
 
+env:
+  UV_EXTRA_INDEX_URL: ${{ vars.UV_EXTRA_INDEX_URL }}
+  PIP_EXTRA_INDEX_URL: ${{ vars.UV_EXTRA_INDEX_URL }}
+
 jobs:
   extract_dependencies:
     name: Extract dependencies
