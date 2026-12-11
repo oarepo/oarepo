@@ -1,6 +1,6 @@
 [project]
 name = "oarepo"
-version = "14.2.8+1.rdm.14.0.7"
+version = "14.2.8+2.rdm.14.0.7"
 description = "CESNET, UCT Prague and NTK wrapper around Invenio v3."
 keywords = [
     "oarepo",
@@ -168,8 +168,6 @@ dependencies = [
     "invenio-userprofiles==6.1.3",
     "invenio-users-resources==12.1.2",
     "invenio-vocabularies==13.1.2+oarepo.1.uaitwmxazuv62xk3",
-    "inveniordm-reference-repo==0.1.0",
-    "inveniordm-reference-repo-instance==14.0.0",
     "isbnlib==3.10.14",
     "isbnlib2==3.11.26",
     "itsdangerous==2.2.0",
