@@ -9,10 +9,10 @@ name: Oarepo build script ported from travis
 
 on:
   push:
-    branches: ["rdm-14"]
+    branches: ["rdm-*"]
     tags: ["*"]
   pull_request:
-    branches: ["rdm-14"]
+    branches: ["rdm-*"]
   workflow_dispatch:
 
 env:
