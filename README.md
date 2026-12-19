@@ -40,42 +40,22 @@ both command-line tools and reusable GitHub actions.
 The command-line tools are put into your library when the library is created, see below.
 To run the tools, just run the `run.sh` script in the root of your repository.
 
-This script will automatically download the latest version of the `.runner.sh` script
-from the oarepo repository and execute it with the arguments passed to the
-script. If no arguments are passed, it will run the default command `test`.
+On the first run, the script installs [oarepo-cli](https://github.com/oarepo/oarepo-cli)
+into `.tools/venv` and then forwards all arguments to `oarepo-cli library`
+(see `./run.sh --help` for the available commands). Run `./run.sh self-update`
+to reinstall the newest allowed oarepo-cli.
 
-Available commands and options are:
+The oarepo-cli version is pinned by the `OAREPO_CLI_VERSION` line at the top of
+`run.sh` (a pip version specifier, e.g. `>=14,<15`). To move to another oarepo-cli
+major version, edit that line and commit it; the next run reinstalls `.tools/venv`.
+For a one-off run, override it from the environment:
+`OAREPO_CLI_VERSION="==14.7.2" ./run.sh test`.
 
-```text
-Usage: .runner.sh [options] [command]
+Older `run.sh` scripts without the `OAREPO_CLI_VERSION` line are rewritten by
+oarepo-cli itself on their next run (pinned to `>=14,<15`); please commit the change.
 
-Commands:
-  venv              Set up the virtual environment
-  start             Start the docker services for testing
-  stop              Stop the docker services after testing
-  test              Run the tests
-  oarepo-versions   List the supported OARepo versions for
-                    this package
-  clean             Clean up the environment
-                    (stop services, remove venv, etc.)
-  shell             Start a shell with the virtual environment
-                    and services running
-  invenio           Run an Invenio command with the virtual environment
-                    and services running
-  translations      Run the make-translations command
-
-Environment variables:
-  OAREPO_VERSION    The version of OARepo to use (default: 14)
-  PYTHON_VERSION    The Python interpreter to use (default: 3.14)
-  PYTHON            The Python executable to use (default: python3.14)
-```
-
-To use the command-line tools, please create a `run.sh` script inside
-your GitHub repository with the following content:
-
-```bash
-
-```
+To use the command-line tools, copy [`library/run.sh`](library/run.sh) to the root
+of your GitHub repository.
 
 ## GitHub Workflows
 
