@@ -22,13 +22,6 @@ runs:
     run: |
       echo "PYTHON=python${{ inputs.python_version }}" >> $GITHUB_ENV
 
-  - name: "Create tools directory and add it to PATH"
-    shell: "bash"
-    run: |
-      if [ ! -d .tools ] ; then mkdir .tools ; fi
-      if [ ! -d .tools/bin ] ; then mkdir .tools/bin ; fi
-      echo "${{ github.workspace }}/.tools/bin" >> $GITHUB_PATH
-
   - name: "Install Kerberos client tools and headers"
     shell: "bash"
     run: |
@@ -40,18 +33,11 @@ runs:
     with:
       python-version: "${{ inputs.python_version }}"
 
-  - name: "Install UV resolver"
-    shell: "bash"
-    run: |
-      if [ ! -d .tools ] ; then mkdir .tools ; fi
-      ${PYTHON} -m venv .tools/uv
-      .tools/uv/bin/pip install -U uv
-
-      ln -s ${{ github.workspace }}/.tools/uv/bin/uv ${{ github.workspace }}/.tools/bin/uv
-      ln -s ${{ github.workspace }}/.tools/uv/bin/uvx ${{ github.workspace }}/.tools/bin/uvx
-
-      uv --version
-      uvx --version
+  # not in .tools, run.sh removes that folder when it reinstalls oarepo-cli
+  - name: "Install uv"
+    uses: "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9" # v9.0.0
+    with:
+      enable-cache: false
 
   - name: Install pnpm
     uses: pnpm/action-setup@v6
